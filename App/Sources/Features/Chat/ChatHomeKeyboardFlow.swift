@@ -36,7 +36,6 @@ extension ChatHomeViewController {
     func setKeyboardCollapsed(_ collapsed: Bool) {
         guard let header = contentStack.arrangedSubviews.first else { return }
         if keyboardHint.superview == nil {
-            keyboardHint.heightAnchor.constraint(equalToConstant: 16).isActive = true
             keyboardHint.isHidden = true
             keyboardHint.accessibilityIdentifier = "chat-home-keyboard-hint"
             contentStack.insertArrangedSubview(keyboardHint, at: 1)
