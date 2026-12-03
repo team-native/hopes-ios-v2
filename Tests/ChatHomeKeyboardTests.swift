@@ -15,6 +15,8 @@ final class ChatHomeKeyboardTests: XCTestCase {
         XCTAssertEqual(visible.count, 2)
         XCTAssertTrue(visible.contains { $0 === header })
         XCTAssertTrue(visible.contains { $0 === controller.keyboardHint })
+        XCTAssertTrue(controller.questionList.isHidden)
+        XCTAssertEqual(controller.keyboardHint.text, "추천 질문은 키보드를 닫으면 보여요")
 
         controller.setKeyboardCollapsed(false)
         XCTAssertTrue(controller.keyboardHint.isHidden)
@@ -22,12 +24,58 @@ final class ChatHomeKeyboardTests: XCTestCase {
         XCTAssertEqual(hiddenAfter.map(ObjectIdentifier.init), hiddenBefore)
     }
 
-    func testTappingRecommendationFillsInput() {
-        let controller = ChatHomeViewController()
-        controller.loadViewIfNeeded()
-        controller.fillQuestion("기숙사 하루 일과가 어떻게 돼?")
-        XCTAssertEqual(controller.messageField.text, "기숙사 하루 일과가 어떻게 돼?")
+    func testComposerFitsCompactAndLargeDeviceWidths() {
+        let sizes = [
+            CGSize(width: 320, height: 568),
+            CGSize(width: 375, height: 667),
+            CGSize(width: 402, height: 874),
+            CGSize(width: 430, height: 932)
+        ]
+        for size in sizes {
+            let controller = ChatHomeViewController()
+            let window = UIWindow(frame: CGRect(origin: .zero, size: size))
+            window.rootViewController = controller
+            window.makeKeyAndVisible()
+            controller.view.setNeedsLayout()
+            controller.view.layoutIfNeeded()
+
+            XCTAssertTrue(controller.view.bounds.contains(controller.composerBar.frame), "size: \(size)")
+            XCTAssertGreaterThanOrEqual(controller.messageField.frame.width, 150, "size: \(size)")
+            window.isHidden = true
+            window.rootViewController = nil
+        }
     }
+
+    func testRecommendationCardsExpandForAccessibilityTextSize() throws {
+        let controller = ChatHomeViewController()
+        controller.traitOverrides.preferredContentSizeCategory = .accessibilityExtraExtraExtraLarge
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 568))
+        window.rootViewController = controller
+        window.makeKeyAndVisible()
+        defer {
+            window.isHidden = true
+            window.rootViewController = nil
+        }
+        controller.loadViewIfNeeded()
+        controller.view.layoutIfNeeded()
+
+        let card = try XCTUnwrap(controller.questionList.arrangedSubviews.first)
+        let title = try XCTUnwrap(firstLabel(in: card))
+        XCTAssertTrue(title.adjustsFontForContentSizeCategory)
+        XCTAssertEqual(title.numberOfLines, 0)
+        XCTAssertGreaterThan(card.bounds.height, 62)
+        let inputFont = try XCTUnwrap(controller.messageField.font)
+        XCTAssertGreaterThanOrEqual(controller.messageField.frame.height, inputFont.lineHeight)
+    }
+}
+
+@MainActor
+private func firstLabel(in view: UIView) -> UILabel? {
+    if let label = view as? UILabel { return label }
+    for subview in view.subviews {
+        if let label = firstLabel(in: subview) { return label }
+    }
+    return nil
 }
 
 final class MajorChipWrapTests: XCTestCase {
