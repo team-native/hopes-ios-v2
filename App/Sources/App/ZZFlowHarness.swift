@@ -30,6 +30,7 @@
           "inquiry": { InquiryViewController() },
           "profile": { EditProfileViewController() },
           "style": { AIAnswerStyleViewController() },
+          "conversation": { ChatConversationViewController(conversationID: 1) },
           "appinfo": { AppInfoViewController() },
           "settings": { SettingsViewController() },
           "deletion": { AccountDeletionViewController() },

@@ -22,6 +22,8 @@ final class ChatConversationViewController: UIViewController, UITextFieldDelegat
     var pendingAnswerCard: UIView?
     let attachmentResponseState = ChatAttachmentResponseState()
     var answerFailureCard: UIView?
+    weak var conversationSkeleton: UIView?
+    weak var conversationLoadFailureCard: UIView?
     var offlineBanner: UIView?
     var pendingStatusRow: UIView?
     var retryWhenOnline = false

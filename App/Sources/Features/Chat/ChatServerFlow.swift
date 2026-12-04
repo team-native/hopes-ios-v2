@@ -203,20 +203,6 @@ extension ChatConversationViewController {
         return chat.id
     }
 
-    func loadConversation(id: Int64) {
-        Task { [weak self] in
-            guard let chat = try? await ChatAPI.detail(id: id), let self else { return }
-            let messages = chat.messages.sorted { $0.id < $1.id }
-            for (index, message) in messages.enumerated() {
-                if message.isUser {
-                    self.addUserMessage(message.content)
-                } else {
-                    self.addMarkdownAnswer(message.content, showsActions: index == messages.count - 1)
-                }
-            }
-        }
-    }
-
     func removePendingAnswerCard() {
         guard let pendingAnswerCard else { return }
         messagesStack.removeArrangedSubview(pendingAnswerCard)
