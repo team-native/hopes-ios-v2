@@ -23,7 +23,7 @@ final class CommunitySessionTests: CommunityStoreTestCase {
         let card = CommunityViewController.makeSkeletonCard()
         card.layoutIfNeeded()
         XCTAssertEqual(card.layer.cornerRadius, 22)
-        XCTAssertEqual(card.subviews.first?.subviews.count, 4)
+        XCTAssertEqual(AppSkeleton.blocks(in: card).count, 4)
     }
 }
 

@@ -2,25 +2,11 @@ import UIKit
 
 @MainActor
 enum AppLoadingMotion {
-    static let pulseKey = "app.loading.pulse"
     static let blinkKey = "app.loading.blink"
     static let bounceKey = "app.loading.bounce"
 
     static var isEnabled: Bool {
         !UIAccessibility.isReduceMotionEnabled
-    }
-
-    static func pulse(_ view: UIView) {
-        guard isEnabled else { return }
-        let animation = CABasicAnimation(keyPath: "opacity")
-        animation.fromValue = 1
-        animation.toValue = 0.45
-        animation.duration = 0.9
-        animation.autoreverses = true
-        animation.repeatCount = .infinity
-        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        animation.isRemovedOnCompletion = false
-        view.layer.add(animation, forKey: pulseKey)
     }
 
     static func blink(_ view: UIView) {

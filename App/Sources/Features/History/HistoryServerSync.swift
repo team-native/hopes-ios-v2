@@ -3,11 +3,22 @@ import UIKit
 @MainActor
 extension HistoryViewController {
     func loadConversations() {
-        guard AccessTokenStore.shared.hasToken else { return }
+        guard AccessTokenStore.shared.hasToken, !Self.isLoadingPreview else { return }
         Task { [weak self] in
-            guard let list = try? await ChatAPI.list(), let self else { return }
-            self.conversations = list.chatList.map(Self.conversation(from:))
-            self.buildContent()
+            let list = try? await ChatAPI.list()
+            guard let self else { return }
+            let wasShowingSkeleton = !self.hasLoadedConversations
+            self.hasLoadedConversations = true
+            if let list {
+                self.conversations = list.chatList.map(Self.conversation(from:))
+            } else if !wasShowingSkeleton {
+                return
+            }
+            if wasShowingSkeleton {
+                AppSkeleton.reveal(in: self.contentStack) { self.buildContent() }
+            } else {
+                self.buildContent()
+            }
         }
     }
 

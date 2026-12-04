@@ -22,6 +22,7 @@ final class CommunityPostDetailViewController: AppPageViewController, UITextFiel
     var boardSubtitleLabel: UILabel?
     var titleLabel: UILabel?
     var bodyLabel: UILabel?
+    weak var bodySkeleton: UIView?
     var commentCountLabel: UILabel?
     var visibleCommentCount = 3
     weak var postMoreButton: UIButton?
