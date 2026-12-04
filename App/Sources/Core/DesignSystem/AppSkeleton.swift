@@ -153,7 +153,7 @@ enum AppSkeleton {
     }
 
     /// 스켈레톤이 실제 내용으로 바뀔 때 짧게 cross-dissolve 한다.
-    static func reveal(in view: UIView?, changes: () -> Void) {
+    static func reveal(in view: UIView?, changes: @escaping () -> Void) {
         guard let view, view.window != nil else { changes(); return }
         UIView.transition(with: view, duration: 0.25, options: [.transitionCrossDissolve, .allowUserInteraction],
             animations: changes)
