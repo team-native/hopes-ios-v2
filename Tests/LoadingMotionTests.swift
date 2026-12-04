@@ -3,12 +3,12 @@ import XCTest
 
 @MainActor
 final class LoadingMotionTests: XCTestCase {
-    func testSkeletonBarsPulseWhileLoading() throws {
-        try XCTSkipIf(!AppLoadingMotion.isEnabled)
+    func testSkeletonBarsShimmerWhileLoading() {
         let card = CommunityViewController.makeSkeletonCard()
-        let bars = card.subviews.first?.subviews ?? []
+        let bars = AppSkeleton.blocks(in: card)
         XCTAssertEqual(bars.count, 4)
-        XCTAssertTrue(bars.allSatisfy { $0.layer.animation(forKey: AppLoadingMotion.pulseKey) != nil })
+        // 동작 줄이기가 켜져 있으면 정적 placeholder, 아니면 shimmer
+        XCTAssertTrue(bars.allSatisfy { $0.isShimmering == AppLoadingMotion.isEnabled })
     }
 
     func testDotsBounceInSequence() throws {

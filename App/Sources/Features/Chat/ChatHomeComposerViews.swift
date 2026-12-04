@@ -29,37 +29,10 @@ extension ChatHomeViewController {
         ])
 
         for _ in 0..<4 {
-            let icon = makeSkeletonBlock(width: 36, height: 36, radius: 12)
-            let title = makeSkeletonBlock(width: 220, height: 12, radius: 6)
-            let subtitle = makeSkeletonBlock(width: 144, height: 10, radius: 5)
-            let labels = UIStackView(arrangedSubviews: [title, subtitle])
-            labels.axis = .vertical
-            labels.alignment = .leading
-            labels.spacing = 8
-
-            let row = UIStackView(arrangedSubviews: [icon, labels])
-            row.axis = .horizontal
-            row.alignment = .center
-            row.spacing = 12
-            row.heightAnchor.constraint(equalToConstant: 60).isActive = true
-            rows.addArrangedSubview(row)
+            rows.addArrangedSubview(AppSkeleton.listRow())
         }
-        card.accessibilityLabel = "추천 질문을 불러오는 중"
-        card.accessibilityIdentifier = "chat-recommendation-skeleton"
-        return card
-    }
-
-    private func makeSkeletonBlock(width: CGFloat, height: CGFloat, radius: CGFloat) -> UIView {
-        let block = UIView()
-        block.translatesAutoresizingMaskIntoConstraints = false
-        block.backgroundColor = UIColor(red: 237 / 255, green: 241 / 255, blue: 247 / 255, alpha: 1)
-        block.layer.cornerRadius = radius
-        NSLayoutConstraint.activate([
-            block.widthAnchor.constraint(equalToConstant: width),
-            block.heightAnchor.constraint(equalToConstant: height)
-        ])
-        AppLoadingMotion.pulse(block)
-        return block
+        return AppSkeleton.markLoading(card, label: "추천 질문을 불러오는 중",
+            identifier: "chat-recommendation-skeleton")
     }
 
     func makeBasicQuestionList() -> UIView {
