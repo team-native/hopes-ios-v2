@@ -82,7 +82,7 @@ extension ChatConversationViewController {
         return cell
     }
 
-    private func makeSentImageThumbnail(_ image: UIImage) -> UIImageView {
+    func makeSentImageThumbnail(_ image: UIImage?) -> UIImageView {
         let thumb = UIImageView(image: image)
         thumb.isUserInteractionEnabled = true
         thumb.contentMode = .scaleAspectFill
@@ -95,7 +95,7 @@ extension ChatConversationViewController {
         return thumb
     }
 
-    private func makeSentPDFChip(_ fileName: String) -> UIStackView {
+    func makeSentPDFChip(_ fileName: String) -> UIStackView {
         let icon = UIImageView(image: UIImage(systemName: "doc.text"))
         icon.tintColor = AppStyle.blue
         icon.contentMode = .scaleAspectFit

@@ -40,6 +40,26 @@ import CoreLocation
   }
 
   @MainActor
+  enum ZZRestoredConversation {
+    static func make() -> UIViewController {
+      let controller = ChatConversationViewController(question: nil)
+      let json = """
+      {"id": 1, "title": "규정 요약", "messages": [
+        {"id": 1, "role": "USER", "content": "이 자료 요약해 줘", "createdAt": "2026-12-01T08:00:00Z",
+         "attachments": [
+           {"id": 7, "fileName": "기숙사 규정.pdf", "mimeType": "application/pdf", "previewUrl": null},
+           {"id": 8, "fileName": "공지.png", "mimeType": "image/png", "previewUrl": null}]},
+        {"id": 2, "role": "ASSISTANT", "content": "기숙사 규정을 요약했어요.", "createdAt": "2026-12-01T08:00:05Z"}]}
+      """
+      DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+        let chat = try? JSONDecoder().decode(ChatDetailDTO.self, from: Data(json.utf8))
+        controller.finishConversationLoad(with: chat, id: 1)
+      }
+      return controller
+    }
+  }
+
+  @MainActor
   enum ZZLoc {
     static func make(_ apply: @escaping (ChatConversationViewController) -> Void)
       -> UIViewController {
