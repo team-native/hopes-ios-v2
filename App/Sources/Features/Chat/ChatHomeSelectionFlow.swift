@@ -95,6 +95,17 @@ extension ChatHomeViewController {
         }
     }
 
+    /// 다른 기기·재설치·재로그인 후에도 서버에 저장된 학과·전공을 다시 쓴다.
+    /// 불러온 값은 서버에 다시 저장하지 않는다.
+    func applyServerPreferences(_ selection: ChatPreferenceSelection?) {
+        guard let selection else { return }
+        UserDefaults.standard.set(selection.department ?? "", forKey: "chat.selectedDepartment")
+        ChatMajorSelection.save(selection.specialties)
+        selectedDepartment = selection.department
+        selectedMajors = selection.specialties
+        updateContextChipTitles()
+    }
+
     private func applyContextSelection(didChange: Bool) {
         if didChange {
             let department = selectedDepartment

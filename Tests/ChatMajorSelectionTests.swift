@@ -45,3 +45,35 @@ final class ChatMajorSelectionTests: XCTestCase {
         XCTAssertEqual(picker.selectedMajors, ["Backend"])
     }
 }
+
+final class ChatPreferencesRestoreTests: XCTestCase {
+    private func decode(_ json: String) throws -> ChatPreferencesDTO {
+        try JSONDecoder().decode(ChatPreferencesDTO.self, from: Data(json.utf8))
+    }
+
+    func testSavedSelectionMapsToNames() throws {
+        let dto = try decode(#"{"departmentId":1,"specialtyId":104,"invalidSelection":false,"specialtyIds":[104,103]}"#)
+        XCTAssertEqual(
+            CatalogAPI.selection(from: dto),
+            ChatPreferenceSelection(department: "소프트웨어개발과", specialties: ["Backend", "Frontend"])
+        )
+    }
+
+    func testLegacySingleSpecialtyIsUsedWhenListMissing() throws {
+        let dto = try decode(#"{"departmentId":null,"specialtyId":103}"#)
+        let expected = ChatPreferenceSelection(department: nil, specialties: ["Frontend"])
+        XCTAssertEqual(CatalogAPI.selection(from: dto), expected)
+    }
+
+    func testNeverSavedKeepsLocalSelection() throws {
+        let dto = try decode(#"{"departmentId":null,"specialtyId":null,"invalidSelection":false,"specialtyIds":[]}"#)
+        XCTAssertNil(CatalogAPI.selection(from: dto))
+    }
+
+    func testInvalidOrUnknownSelectionKeepsLocalSelection() throws {
+        let invalid = try decode(#"{"departmentId":1,"specialtyId":103,"invalidSelection":true}"#)
+        XCTAssertNil(CatalogAPI.selection(from: invalid))
+        XCTAssertNil(CatalogAPI.selection(from: try decode(#"{"departmentId":999,"specialtyId":null}"#)))
+        XCTAssertNil(CatalogAPI.selection(from: try decode(#"{"departmentId":1,"specialtyIds":[103,9999]}"#)))
+    }
+}
