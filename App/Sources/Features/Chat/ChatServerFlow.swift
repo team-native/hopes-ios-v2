@@ -27,6 +27,7 @@ extension ChatConversationViewController {
                 let chat = try await ChatAPI.send(chatID: chatID, payload: payload)
                 guard !Task.isCancelled else { return }
                 self.answerTask = nil
+                self.rememberLastAnswer(in: chat)
                 self.serverAnswer = chat.messages.last(where: { !$0.isUser })?.content ?? ""
                 self.finishAnswerGeneration()
             } catch {
@@ -73,6 +74,7 @@ extension ChatConversationViewController {
                     return
                 }
                 self.answerTask = nil
+                self.rememberLastAnswer(in: chat)
                 self.serverAnswer = chat.messages.last(where: { !$0.isUser })?.content ?? ""
                 self.removePendingAttachmentAnalysisCard()
                 self.finishAnswerGeneration()
