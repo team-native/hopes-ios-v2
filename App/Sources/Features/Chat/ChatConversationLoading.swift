@@ -29,6 +29,7 @@ extension ChatConversationViewController {
         }
         setConversationComposerEnabled(true)
         let messages = chat.messages.sorted { $0.id < $1.id }
+        rememberLastAnswer(in: chat)
         AppSkeleton.reveal(in: messagesStack) { [weak self] in
             guard let self else { return }
             self.removeConversationSkeleton()

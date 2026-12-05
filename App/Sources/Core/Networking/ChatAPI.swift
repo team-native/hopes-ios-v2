@@ -26,11 +26,12 @@ struct ChatMessageDTO: Decodable {
     let content: String
     let createdAt: String
     var attachments: [ChatMessageAttachmentDTO] = []
+    var likedByMe = false
 
     var isUser: Bool { role.uppercased() == "USER" }
 
     private enum CodingKeys: String, CodingKey {
-        case id, role, content, createdAt, attachments
+        case id, role, content, createdAt, attachments, likedByMe
     }
 
     init(from decoder: Decoder) throws {
@@ -40,6 +41,7 @@ struct ChatMessageDTO: Decodable {
         content = try container.decode(String.self, forKey: .content)
         createdAt = try container.decode(String.self, forKey: .createdAt)
         attachments = try container.decodeIfPresent([ChatMessageAttachmentDTO].self, forKey: .attachments) ?? []
+        likedByMe = try container.decodeIfPresent(Bool.self, forKey: .likedByMe) ?? false
     }
 }
 
@@ -117,6 +119,12 @@ enum ChatAPI {
 
     static func delete(id: Int64) async throws {
         try await client.send("DELETE", "/api/chats/\(id)", authenticated: true)
+    }
+
+    /// 내 대화의 AI 답변 좋아요를 저장하거나 취소한다(같은 요청을 반복해도 결과는 같다).
+    static func setLike(chatID: Int64, messageID: Int64, liked: Bool) async throws {
+        try await client.send(liked ? "PUT" : "DELETE", "/api/chats/\(chatID)/messages/\(messageID)/like",
+            authenticated: true)
     }
 
     static func date(from value: String) -> Date? {

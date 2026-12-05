@@ -21,6 +21,14 @@ enum HomePreviewStateViews {
         return button
     }
 
+    /// 홈 알림 아이콘의 안 읽은 표시(빨간 점)를 켜고 끈다. Figma의 두 아이콘 상태를 그대로 쓴다.
+    static func setNotificationBadge(_ button: UIButton, visible: Bool) {
+        let assetName = visible ? "home-notification-icon" : "home-notification-icon-plain"
+        let imageView = button.subviews.compactMap { $0 as? UIImageView }.first { $0.superview === button }
+        imageView?.image = UIImage(named: assetName)?.withRenderingMode(.alwaysOriginal)
+        button.accessibilityValue = visible ? "읽지 않은 알림 있음" : nil
+    }
+
     static func skeletonCard(height: CGFloat) -> UIView {
         let stack = AppSkeleton.markLoading(skeletonStack(), label: "불러오는 중")
         stack.heightAnchor.constraint(equalToConstant: height).isActive = true
