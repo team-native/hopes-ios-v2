@@ -33,6 +33,19 @@ struct ChatPreferencesPayload: Encodable {
     enum CodingKeys: String, CodingKey { case departmentId, specialtyId, specialtyIds }
 }
 
+struct ChatPreferencesDTO: Decodable {
+    let departmentId: Int64?
+    let specialtyId: Int64?
+    var invalidSelection: Bool?
+    var specialtyIds: [Int64]?
+}
+
+/// 서버에 저장된 채팅 학과·전공 선택(이름 기준).
+struct ChatPreferenceSelection: Equatable {
+    let department: String?
+    let specialties: [String]
+}
+
 enum CatalogAPI {
     private static var client: APIClient { .shared }
     private static var departmentIDs: [String: Int64] = ["소프트웨어개발과": 1, "스마트IoT과": 2, "인공지능과": 3]
@@ -69,6 +82,28 @@ enum CatalogAPI {
             specialtyIds: specialtyIDs(for: specialties)
         )
         try? await client.send("PATCH", "/api/chat-preferences", body: payload, authenticated: true)
+    }
+
+    /// 서버에 저장된 학과·전공을 불러온다. 저장된 적이 없거나 쓸 수 없는 선택이면 nil.
+    /// `refreshCatalogs()` 뒤에 불러야 서버 ID를 이름으로 바꿀 수 있다.
+    static func loadPreferences() async -> ChatPreferenceSelection? {
+        guard AccessTokenStore.shared.hasToken,
+              let dto: ChatPreferencesDTO = try? await client.send("GET", "/api/chat-preferences",
+                authenticated: true) else { return nil }
+        return selection(from: dto)
+    }
+
+    static func selection(from dto: ChatPreferencesDTO) -> ChatPreferenceSelection? {
+        guard dto.invalidSelection != true else { return nil }
+        let ids = dto.specialtyIds?.isEmpty == false ? dto.specialtyIds ?? [] : [dto.specialtyId].compactMap { $0 }
+        guard dto.departmentId != nil || !ids.isEmpty else { return nil }
+        let departmentNames = Dictionary(departmentIDs.map { ($1, $0) }) { first, _ in first }
+        let specialtyNames = Dictionary(specialtyIDs.map { ($1, $0) }) { first, _ in first }
+        let department = dto.departmentId.flatMap { departmentNames[$0] }
+        if dto.departmentId != nil, department == nil { return nil }
+        let specialties = ids.compactMap { specialtyNames[$0] }
+        guard specialties.count == ids.count else { return nil }
+        return ChatPreferenceSelection(department: department, specialties: specialties)
     }
 
     static func recommendations(

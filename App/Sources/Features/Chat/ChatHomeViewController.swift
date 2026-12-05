@@ -77,6 +77,8 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
         if AccessTokenStore.shared.hasToken {
             Task { [weak self] in
                 await CatalogAPI.refreshCatalogs()
+                let saved = await CatalogAPI.loadPreferences()
+                self?.applyServerPreferences(saved)
                 self?.loadRecommendations()
             }
         }
