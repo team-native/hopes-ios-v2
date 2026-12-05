@@ -18,7 +18,7 @@ let project = Project(
                     "UIAppFonts": ["Inter-Variable.ttf"],
                     "UILaunchScreen": [:],
                     "UIUserInterfaceStyle": "Light",
-                    "HopesAPIBaseURL": "https://service.gsmsv.site",
+                    "HopesAPIBaseURL": "https://hopes-v1.https.gsmsv.site",
                     "UIApplicationSceneManifest": [
                         "UIApplicationSupportsMultipleScenes": false,
                         "UISceneConfigurations": [

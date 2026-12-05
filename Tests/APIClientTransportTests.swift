@@ -8,6 +8,14 @@ final class APIClientTransportTests: XCTestCase {
         TransportStubURLProtocol.reset()
     }
 
+    func testProductionBaseURLUsesHTTPSDomain() {
+        let url = APIClient.productionBaseURL
+        XCTAssertEqual(url.scheme, "https")
+        XCTAssertEqual(url.host, "hopes-v1.https.gsmsv.site")
+        XCTAssertNil(url.port)
+        XCTAssertNil(Bundle.main.object(forInfoDictionaryKey: "NSAppTransportSecurity"))
+    }
+
     func testRejectsHTTPBaseURLBeforeSendingRequest() async {
         let session = makeSession()
         defer { session.invalidateAndCancel() }

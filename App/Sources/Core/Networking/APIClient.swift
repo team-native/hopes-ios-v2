@@ -28,7 +28,7 @@ final class APIClient: @unchecked Sendable {
         }
         var components = URLComponents()
         components.scheme = "https"
-        components.host = "service.gsmsv.site"
+        components.host = "hopes-v1.https.gsmsv.site"
         guard let url = components.url else { preconditionFailure("Invalid API base URL") }
         return url
     }()
