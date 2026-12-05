@@ -11,16 +11,16 @@ extension CommunityPostStore {
     func refresh() async throws {
         guard isServerBacked else { return }
         async let boardList = CommunityAPI.boards()
-        async let postPage = CommunityAPI.posts()
-        async let minePage = CommunityAPI.myPosts()
-        async let commentPage = CommunityAPI.myComments()
+        async let postItems = CommunityAPI.allPosts()
+        async let mineItems = CommunityAPI.allMyPosts()
+        async let commentItems = CommunityAPI.allMyComments()
         boards = try await boardList
         let names = Dictionary(boards.map { ($0.id, Self.boardName($0)) }) { first, _ in first }
-        posts = try await postPage.items.map { Self.post(from: $0, boardNames: names) }
-        myPosts = try await minePage.items.map { Self.post(from: $0, boardNames: names) }
+        posts = try await postItems.map { Self.post(from: $0, boardNames: names) }
+        myPosts = try await mineItems.map { Self.post(from: $0, boardNames: names) }
         let boardPairs = (posts + myPosts).compactMap { post in post.id.map { ($0, post.grade) } }
         let postBoards = Dictionary(boardPairs) { first, _ in first }
-        myComments = try await commentPage.items.map { comment in
+        myComments = try await commentItems.map { comment in
             CommunityComment(
                 id: comment.id,
                 postID: comment.postId,

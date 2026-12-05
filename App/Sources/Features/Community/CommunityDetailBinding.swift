@@ -57,14 +57,14 @@ extension CommunityPostDetailViewController {
         showCommentsSkeleton()
         Task { [weak self] in
             do {
-                let page = try await CommunityAPI.comments(postID: postID)
+                let comments = try await CommunityAPI.allComments(postID: postID)
                 guard let self else { return }
                 self.clearCommentsSkeleton()
                 self.commentStack.arrangedSubviews.forEach {
                     self.commentStack.removeArrangedSubview($0)
                     $0.removeFromSuperview()
                 }
-                for comment in page.items {
+                for comment in comments {
                     self.addComment(author: comment.isMine ? "익명 (나)" : "익명",
                         time: CommunityAPI.relativeTime(comment.createdAt), text: comment.content,
                         commentID: comment.id)

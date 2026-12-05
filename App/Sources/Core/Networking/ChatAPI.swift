@@ -47,6 +47,14 @@ enum ChatAPI {
         return try await client.send("GET", path, authenticated: true)
     }
 
+    /// 지난 대화 목록을 마지막 페이지까지 모두 받는다.
+    static func allChats(searchKeyword: String? = nil) async throws -> [ChatSummaryDTO] {
+        try await Pagination.collectAll { page in
+            let list = try await self.list(searchKeyword: searchKeyword, page: page)
+            return (list.chatList, list.hasNext)
+        }
+    }
+
     static func create(title: String?) async throws -> ChatDetailDTO {
         let body = ["title": title.map { String($0.prefix(100)) }]
         return try await client.send("POST", "/api/chats", body: body, authenticated: true)
