@@ -16,7 +16,7 @@ extension ChatConversationViewController {
             return
         }
         Task { [weak self] in
-            let chat = try? await ChatAPI.detail(id: id)
+            let chat = try? await ChatAPI.fullDetail(id: id)
             self?.finishConversationLoad(with: chat, id: id)
         }
     }
@@ -34,6 +34,7 @@ extension ChatConversationViewController {
             self.removeConversationSkeleton()
             for (index, message) in messages.enumerated() {
                 if message.isUser {
+                    if !message.attachments.isEmpty { self.addRestoredAttachments(message.attachments) }
                     self.addUserMessage(message.content)
                 } else {
                     self.addMarkdownAnswer(message.content, showsActions: index == messages.count - 1)
