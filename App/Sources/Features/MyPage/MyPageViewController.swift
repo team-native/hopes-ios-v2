@@ -55,7 +55,7 @@ final class MyPageViewController: AppPageViewController {
             await AuthAPI.syncProfile()
             self?.refreshProfileSummary()
             try? await CommunityPostStore.shared.refresh()
-            if let list = try? await ChatAPI.list() { self?.chatCount = list.chatList.count }
+            if let chats = try? await ChatAPI.allChats() { self?.chatCount = chats.count }
             self?.addStatsCard()
         }
     }

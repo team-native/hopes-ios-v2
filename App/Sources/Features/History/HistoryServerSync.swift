@@ -5,12 +5,12 @@ extension HistoryViewController {
     func loadConversations() {
         guard AccessTokenStore.shared.hasToken, !Self.isLoadingPreview else { return }
         Task { [weak self] in
-            let list = try? await ChatAPI.list()
+            let chats = try? await ChatAPI.allChats()
             guard let self else { return }
             let wasShowingSkeleton = !self.hasLoadedConversations
             self.hasLoadedConversations = true
-            if let list {
-                self.conversations = list.chatList.map(Self.conversation(from:))
+            if let chats {
+                self.conversations = chats.map(Self.conversation(from:))
             } else if !wasShowingSkeleton {
                 return
             }

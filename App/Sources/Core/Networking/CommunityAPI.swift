@@ -41,6 +41,8 @@ struct ItemsDTO<Item: Decodable>: Decodable {
 struct PageDTO<Item: Decodable>: Decodable {
     let items: [Item]
     let hasNext: Bool
+
+    var pageResult: (items: [Item], hasNext: Bool) { (items, hasNext) }
 }
 
 struct CreatePostPayload: Encodable {
@@ -69,20 +71,39 @@ enum CommunityAPI {
         try await client.send("GET", "\(base)/posts/\(id)", authenticated: true)
     }
 
-    static func posts() async throws -> PageDTO<PostPreviewDTO> {
-        try await client.send("GET", "\(base)/posts?page=0&size=100", authenticated: true)
+    static let pageSize = 100
+
+    static func posts(page: Int = 0) async throws -> PageDTO<PostPreviewDTO> {
+        try await client.send("GET", "\(base)/posts?page=\(page)&size=\(pageSize)", authenticated: true)
     }
 
-    static func myPosts() async throws -> PageDTO<PostPreviewDTO> {
-        try await client.send("GET", "\(base)/me/posts?page=0&size=100", authenticated: true)
+    static func myPosts(page: Int = 0) async throws -> PageDTO<PostPreviewDTO> {
+        try await client.send("GET", "\(base)/me/posts?page=\(page)&size=\(pageSize)", authenticated: true)
     }
 
-    static func myComments() async throws -> PageDTO<MyCommentDTO> {
-        try await client.send("GET", "\(base)/me/comments?page=0&size=100", authenticated: true)
+    static func myComments(page: Int = 0) async throws -> PageDTO<MyCommentDTO> {
+        try await client.send("GET", "\(base)/me/comments?page=\(page)&size=\(pageSize)", authenticated: true)
     }
 
-    static func comments(postID: Int64) async throws -> PageDTO<CommentDTO> {
-        try await client.send("GET", "\(base)/posts/\(postID)/comments?page=0&size=100", authenticated: true)
+    static func comments(postID: Int64, page: Int = 0) async throws -> PageDTO<CommentDTO> {
+        let path = "\(base)/posts/\(postID)/comments?page=\(page)&size=\(pageSize)"
+        return try await client.send("GET", path, authenticated: true)
+    }
+
+    static func allPosts() async throws -> [PostPreviewDTO] {
+        try await Pagination.collectAll { try await posts(page: $0).pageResult }
+    }
+
+    static func allMyPosts() async throws -> [PostPreviewDTO] {
+        try await Pagination.collectAll { try await myPosts(page: $0).pageResult }
+    }
+
+    static func allMyComments() async throws -> [MyCommentDTO] {
+        try await Pagination.collectAll { try await myComments(page: $0).pageResult }
+    }
+
+    static func allComments(postID: Int64) async throws -> [CommentDTO] {
+        try await Pagination.collectAll { try await comments(postID: postID, page: $0).pageResult }
     }
 
     static func createPost(boardID: Int64, title: String, content: String) async throws {
