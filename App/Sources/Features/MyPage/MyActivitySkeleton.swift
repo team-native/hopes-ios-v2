@@ -8,6 +8,11 @@ extension MyActivityViewController {
             || (CommunityPostStore.shared.isServerBacked && !CommunityPostStore.shared.hasLoadedFromServer)
     }
 
+    /// 첫 응답 전에는 아직 모르는 개수를 보여 주지 않는다.
+    func tabTitle(_ title: String, count: Int) -> String {
+        isAwaitingFirstLoad ? title : "\(title) \(count)"
+    }
+
     func addLoadingSkeletons() {
         for _ in 0..<3 {
             itemsStack.addArrangedSubview(AppSkeleton.markLoading(AppSkeleton.card(cornerRadius: 24),

@@ -134,8 +134,8 @@ final class MyActivityViewController: AppPageViewController {
         let postButton = tabsStack.arrangedSubviews.first as? UIButton
         let commentButton = tabsStack.arrangedSubviews.dropFirst().first as? UIButton
         let values = [
-            (postButton, "작성글 \(CommunityPostStore.shared.myPosts.count)", selectedTab == 0),
-            (commentButton, "댓글 \(CommunityPostStore.shared.myComments.count)", selectedTab == 1)
+            (postButton, tabTitle("작성글", count: CommunityPostStore.shared.myPosts.count), selectedTab == 0),
+            (commentButton, tabTitle("댓글", count: CommunityPostStore.shared.myComments.count), selectedTab == 1)
         ]
 
         values.forEach { value in
