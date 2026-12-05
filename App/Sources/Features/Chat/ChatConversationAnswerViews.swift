@@ -127,6 +127,8 @@ extension ChatConversationViewController {
             answer.bottomAnchor.constraint(equalTo: card.bottomAnchor)
         ])
         messagesStack.addArrangedSubview(card)
+        lastAnswerMessageID = nil
+        lastAnswerLikedByMe = false
         addAnswerActions()
         addRelatedQuestions()
     }

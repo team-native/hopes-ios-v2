@@ -18,7 +18,7 @@ extension CommunityPostDetailViewController {
         guard let id = post.id, CommunityPostStore.shared.isServerBacked else { return }
         hasLoadedPostDetail = false
         updateDetailInteractionState()
-        bodyLabel?.text = "게시글을 불러오는 중이에요…"
+        showBodySkeleton()
         Task { [weak self] in
             do {
                 let dto = try await CommunityAPI.post(id: id)
@@ -27,6 +27,7 @@ extension CommunityPostDetailViewController {
                 let names = Dictionary(boards.map { ($0.id, CommunityPostStore.boardName($0)) }) { first, _ in first }
                 self.applyServerPost(CommunityPostStore.post(from: dto, boardNames: names))
             } catch {
+                self?.hideBodySkeleton()
                 self?.showDetailRetry(message: "게시글을 불러오지 못했어요") { [weak self] in
                     self?.loadPostDetail()
                 }
@@ -45,6 +46,7 @@ extension CommunityPostDetailViewController {
         visibleCommentCount = updated.comments
         applyLikeAppearance()
         updateCommentCount()
+        hideBodySkeleton()
         hasLoadedPostDetail = true
         updateDetailInteractionState()
     }
@@ -52,15 +54,17 @@ extension CommunityPostDetailViewController {
     func loadServerComments(postID: Int64) {
         hasLoadedPostComments = false
         updateDetailInteractionState()
+        showCommentsSkeleton()
         Task { [weak self] in
             do {
-                let page = try await CommunityAPI.comments(postID: postID)
+                let comments = try await CommunityAPI.allComments(postID: postID)
                 guard let self else { return }
+                self.clearCommentsSkeleton()
                 self.commentStack.arrangedSubviews.forEach {
                     self.commentStack.removeArrangedSubview($0)
                     $0.removeFromSuperview()
                 }
-                for comment in page.items {
+                for comment in comments {
                     self.addComment(author: comment.isMine ? "익명 (나)" : "익명",
                         time: CommunityAPI.relativeTime(comment.createdAt), text: comment.content,
                         commentID: comment.id)
@@ -68,6 +72,7 @@ extension CommunityPostDetailViewController {
                 self.hasLoadedPostComments = true
                 self.updateDetailInteractionState()
             } catch {
+                self?.clearCommentsSkeleton()
                 self?.showDetailRetry(message: "댓글을 불러오지 못했어요") { [weak self] in
                     self?.loadServerComments(postID: postID)
                 }

@@ -29,37 +29,10 @@ extension ChatHomeViewController {
         ])
 
         for _ in 0..<4 {
-            let icon = makeSkeletonBlock(width: 36, height: 36, radius: 12)
-            let title = makeSkeletonBlock(width: 220, height: 12, radius: 6)
-            let subtitle = makeSkeletonBlock(width: 144, height: 10, radius: 5)
-            let labels = UIStackView(arrangedSubviews: [title, subtitle])
-            labels.axis = .vertical
-            labels.alignment = .leading
-            labels.spacing = 8
-
-            let row = UIStackView(arrangedSubviews: [icon, labels])
-            row.axis = .horizontal
-            row.alignment = .center
-            row.spacing = 12
-            row.heightAnchor.constraint(equalToConstant: 60).isActive = true
-            rows.addArrangedSubview(row)
+            rows.addArrangedSubview(AppSkeleton.listRow())
         }
-        card.accessibilityLabel = "추천 질문을 불러오는 중"
-        card.accessibilityIdentifier = "chat-recommendation-skeleton"
-        return card
-    }
-
-    private func makeSkeletonBlock(width: CGFloat, height: CGFloat, radius: CGFloat) -> UIView {
-        let block = UIView()
-        block.translatesAutoresizingMaskIntoConstraints = false
-        block.backgroundColor = UIColor(red: 237 / 255, green: 241 / 255, blue: 247 / 255, alpha: 1)
-        block.layer.cornerRadius = radius
-        NSLayoutConstraint.activate([
-            block.widthAnchor.constraint(equalToConstant: width),
-            block.heightAnchor.constraint(equalToConstant: height)
-        ])
-        AppLoadingMotion.pulse(block)
-        return block
+        return AppSkeleton.markLoading(card, label: "추천 질문을 불러오는 중",
+            identifier: "chat-recommendation-skeleton")
     }
 
     func makeBasicQuestionList() -> UIView {
@@ -85,7 +58,7 @@ extension ChatHomeViewController {
             rows.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             rows.trailingAnchor.constraint(equalTo: card.trailingAnchor),
             rows.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            card.heightAnchor.constraint(equalToConstant: 192)
+            card.heightAnchor.constraint(greaterThanOrEqualToConstant: 192)
         ])
 
         let questions = [
@@ -109,9 +82,10 @@ extension ChatHomeViewController {
         let iconChip = makeQuestionIcon(iconName)
         let title = UILabel()
         title.text = question
-        title.font = .systemFont(ofSize: 15)
+        title.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 15))
+        title.adjustsFontForContentSizeCategory = true
         title.textColor = ink
-        title.numberOfLines = 1
+        title.numberOfLines = 0
         title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let content = UIStackView(arrangedSubviews: [iconChip, title, makeQuestionChevron()])
         content.axis = .horizontal
@@ -128,7 +102,7 @@ extension ChatHomeViewController {
             content.leadingAnchor.constraint(equalTo: row.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: row.trailingAnchor),
             content.bottomAnchor.constraint(equalTo: row.bottomAnchor),
-            row.heightAnchor.constraint(equalToConstant: 60)
+            row.heightAnchor.constraint(greaterThanOrEqualToConstant: 60)
         ])
         row.accessibilityLabel = question
         row.addAction(UIAction { [weak self] _ in
@@ -143,9 +117,10 @@ extension ChatHomeViewController {
 
         let title = UILabel()
         title.text = question
-        title.font = .systemFont(ofSize: 15)
+        title.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 15))
+        title.adjustsFontForContentSizeCategory = true
         title.textColor = ink
-        title.numberOfLines = 1
+        title.numberOfLines = 0
         title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         let chevron = makeQuestionChevron()
@@ -165,7 +140,7 @@ extension ChatHomeViewController {
             content.leadingAnchor.constraint(equalTo: card.leadingAnchor),
             content.trailingAnchor.constraint(equalTo: card.trailingAnchor),
             content.bottomAnchor.constraint(equalTo: card.bottomAnchor),
-            card.heightAnchor.constraint(equalToConstant: 62)
+            card.heightAnchor.constraint(greaterThanOrEqualToConstant: 62)
         ])
         card.backgroundColor = .white
         card.layer.cornerRadius = 20
@@ -233,17 +208,19 @@ extension ChatHomeViewController {
 
         let attach = makeAttachmentButton()
 
+        let composerFont = UIFontMetrics(forTextStyle: .body).scaledFont(for: .systemFont(ofSize: 15))
         messageField.attributedPlaceholder = NSAttributedString(string: "선배에게 메시지 보내기", attributes: [
-            .font: UIFont.systemFont(ofSize: 15),
+            .font: composerFont,
             .foregroundColor: tertiary
         ])
-        messageField.font = .systemFont(ofSize: 15)
+        messageField.font = composerFont
+        messageField.adjustsFontForContentSizeCategory = true
         messageField.textColor = ink
         messageField.borderStyle = .none
         messageField.returnKeyType = .send
         messageField.delegate = self
         messageField.accessibilityIdentifier = "chat-message-input"
-        messageField.heightAnchor.constraint(equalToConstant: 40).isActive = true
+        messageField.heightAnchor.constraint(greaterThanOrEqualToConstant: 40).isActive = true
 
         let mic = makeVoiceInputButton()
         let send = makeSendButton()
@@ -262,7 +239,7 @@ extension ChatHomeViewController {
         NSLayoutConstraint.activate([
             composerBar.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 16),
             composerBar.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -16),
-            composerBar.heightAnchor.constraint(equalToConstant: 52),
+            composerBar.heightAnchor.constraint(greaterThanOrEqualToConstant: 52),
             composerBar.bottomAnchor.constraint(equalTo: view.keyboardLayoutGuide.topAnchor, constant: -10),
             controls.topAnchor.constraint(equalTo: composerBar.topAnchor),
             controls.leadingAnchor.constraint(equalTo: composerBar.leadingAnchor),

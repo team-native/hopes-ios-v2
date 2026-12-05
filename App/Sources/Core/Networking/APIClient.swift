@@ -76,6 +76,11 @@ final class APIClient: @unchecked Sendable {
         )
     }
 
+    /// JSON이 아닌 원본 바이트(첨부 이미지 등)를 인증 요청으로 받는다.
+    func data(_ path: String) async throws -> Data {
+        try await perform("GET", path, rawBody: nil, contentType: nil, authenticated: true, accept: "*/*")
+    }
+
     func upload<Response: Decodable>(
         _ path: String,
         fileData: Data,
@@ -125,7 +130,8 @@ final class APIClient: @unchecked Sendable {
         contentType: String?,
         authenticated: Bool,
         expiresSessionOnUnauthorized: Bool = true,
-        uploadProgress: (@Sendable (Int64, Int64) -> Void)? = nil
+        uploadProgress: (@Sendable (Int64, Int64) -> Void)? = nil,
+        accept: String = "application/json"
     ) async throws -> Data {
         guard let url = URL(string: path, relativeTo: baseURL),
               url.scheme?.lowercased() == "https" else {
@@ -134,7 +140,7 @@ final class APIClient: @unchecked Sendable {
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.timeoutInterval = 60
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.setValue(accept, forHTTPHeaderField: "Accept")
         if let rawBody, let contentType {
             request.setValue(contentType, forHTTPHeaderField: "Content-Type")
             if uploadProgress == nil { request.httpBody = rawBody }

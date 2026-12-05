@@ -30,6 +30,8 @@
           "inquiry": { InquiryViewController() },
           "profile": { EditProfileViewController() },
           "style": { AIAnswerStyleViewController() },
+          "conversation": { ChatConversationViewController(conversationID: 1) },
+          "conversation-attachments": { ZZRestoredConversation.make() },
           "appinfo": { AppInfoViewController() },
           "settings": { SettingsViewController() },
           "deletion": { AccountDeletionViewController() },
@@ -395,5 +397,4 @@
       return nav
     }
   }
-
 #endif

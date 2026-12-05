@@ -21,14 +21,23 @@ enum HomePreviewStateViews {
         return button
     }
 
+    /// 홈 알림 아이콘의 안 읽은 표시(빨간 점)를 켜고 끈다. Figma의 두 아이콘 상태를 그대로 쓴다.
+    static func setNotificationBadge(_ button: UIButton, visible: Bool) {
+        let assetName = visible ? "home-notification-icon" : "home-notification-icon-plain"
+        let imageView = button.subviews.compactMap { $0 as? UIImageView }.first { $0.superview === button }
+        imageView?.image = UIImage(named: assetName)?.withRenderingMode(.alwaysOriginal)
+        button.accessibilityValue = visible ? "읽지 않은 알림 있음" : nil
+    }
+
     static func skeletonCard(height: CGFloat) -> UIView {
-        let stack = skeletonStack()
+        let stack = AppSkeleton.markLoading(skeletonStack(), label: "불러오는 중")
         stack.heightAnchor.constraint(equalToConstant: height).isActive = true
         return stack
     }
 
     static func popularSkeleton() -> UIView {
-        skeletonStack()
+        AppSkeleton.markLoading(skeletonStack(), label: "커뮤니티 인기글을 불러오는 중",
+            identifier: "home-popular-skeleton")
     }
 
     static func tipsCard(borderColor: UIColor) -> UIView {
@@ -37,6 +46,7 @@ enum HomePreviewStateViews {
         header.heightAnchor.constraint(equalToConstant: 20).isActive = true
 
         let card = UIStackView(arrangedSubviews: [skeletonRow(), skeletonRow()])
+        AppSkeleton.markLoading(card, label: "질문 잘하는 방법을 불러오는 중")
         card.axis = .vertical
         card.backgroundColor = .white
         card.layer.cornerRadius = 24
@@ -102,50 +112,14 @@ enum HomePreviewStateViews {
     }
 
     private static func skeletonStack() -> UIStackView {
-        let stack = UIStackView(arrangedSubviews: [
-            skeletonShape(width: 48, height: 20, radius: 10),
-            skeletonShape(width: 240, height: 14, radius: 7),
-            skeletonShape(width: 300, height: 12, radius: 6),
-            skeletonShape(width: 200, height: 12, radius: 6)
-        ])
-        stack.axis = .vertical
-        stack.alignment = .leading
-        stack.spacing = 10
-        stack.isLayoutMarginsRelativeArrangement = true
-        stack.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 16, leading: 16, bottom: 16, trailing: 16)
-        stack.backgroundColor = .white
-        stack.layer.cornerRadius = 22
-        return stack
+        AppSkeleton.card()
     }
 
     private static func skeletonRow() -> UIView {
-        let icon = skeletonShape(width: 36, height: 36, radius: 12)
-        let lines = UIStackView(arrangedSubviews: [
-            skeletonShape(width: 220, height: 12, radius: 6),
-            skeletonShape(width: 140, height: 10, radius: 5)
-        ])
-        lines.axis = .vertical
-        lines.alignment = .leading
-        lines.spacing = 8
-        let row = UIStackView(arrangedSubviews: [icon, lines])
-        row.axis = .horizontal
-        row.alignment = .center
-        row.spacing = 12
+        let row = AppSkeleton.listRow()
         row.isLayoutMarginsRelativeArrangement = true
         row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0)
         return row
-    }
-
-    private static func skeletonShape(width: CGFloat, height: CGFloat, radius: CGFloat) -> UIView {
-        let shape = UIView()
-        shape.backgroundColor = UIColor(red: 237 / 255, green: 241 / 255, blue: 247 / 255, alpha: 1)
-        shape.layer.cornerRadius = radius
-        NSLayoutConstraint.activate([
-            shape.widthAnchor.constraint(equalToConstant: width),
-            shape.heightAnchor.constraint(equalToConstant: height)
-        ])
-        AppLoadingMotion.pulse(shape)
-        return shape
     }
 
     static func label(

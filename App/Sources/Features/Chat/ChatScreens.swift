@@ -19,9 +19,14 @@ final class ChatConversationViewController: UIViewController, UITextFieldDelegat
     var serverAnswer: String?
     var pendingQuestion: String?
     var lastAnswerText: String?
+    /// 마지막 AI 답변의 서버 메시지 ID와 좋아요 상태(답변 액션의 "좋아요"가 쓴다).
+    var lastAnswerMessageID: Int64?
+    var lastAnswerLikedByMe = false
     var pendingAnswerCard: UIView?
     let attachmentResponseState = ChatAttachmentResponseState()
     var answerFailureCard: UIView?
+    weak var conversationSkeleton: UIView?
+    weak var conversationLoadFailureCard: UIView?
     var offlineBanner: UIView?
     var pendingStatusRow: UIView?
     var retryWhenOnline = false

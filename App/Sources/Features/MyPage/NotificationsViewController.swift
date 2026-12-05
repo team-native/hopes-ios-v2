@@ -8,6 +8,9 @@ final class NotificationsViewController: AppPageViewController {
         let category: String
         let question: String?
         var isRead: Bool
+        var id: Int64?
+        var chatID: Int64?
+        var announcementID: Int64?
     }
 
     var items: [NotificationItem] = ProcessInfo.processInfo.arguments.contains("--notifications-empty") ? [] : [
@@ -21,6 +24,7 @@ final class NotificationsViewController: AppPageViewController {
     let itemsStack = UIStackView()
     private let isLoadingPreview = ProcessInfo.processInfo.arguments.contains("--notifications-loading")
     private let isEmptyPreview = ProcessInfo.processInfo.arguments.contains("--notifications-empty")
+    var isServerBacked: Bool { AccessTokenStore.shared.hasToken && !isLoadingPreview && !isEmptyPreview }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -40,11 +44,18 @@ final class NotificationsViewController: AppPageViewController {
             addLoadingSkeleton()
             return
         }
+        if isServerBacked {
+            loadServerNotifications()
+            return
+        }
+        buildNotificationsBody()
+    }
+
+    func buildNotificationsBody() {
         if items.isEmpty {
             addEmptyState()
             return
         }
-
         itemsStack.axis = .vertical
         itemsStack.spacing = 10
         contentStack.addArrangedSubview(itemsStack)
@@ -126,7 +137,8 @@ final class NotificationsViewController: AppPageViewController {
         contentStack.addArrangedSubview(button)
     }
 
-    private func addLoadingSkeleton() {
+    @discardableResult
+    func addLoadingSkeleton() -> UIView {
         let card = AppStyle.card()
         card.layer.cornerRadius = 24
         card.layer.shadowColor = UIColor(red: 0.10, green: 0.25, blue: 0.50, alpha: 0.05).cgColor
@@ -147,29 +159,11 @@ final class NotificationsViewController: AppPageViewController {
         ])
 
         for _ in 0..<4 {
-            let icon = UIView()
-            icon.backgroundColor = UIColor(red: 0.93, green: 0.95, blue: 0.97, alpha: 1)
-            icon.layer.cornerRadius = 12
-            icon.widthAnchor.constraint(equalToConstant: 36).isActive = true
-            icon.heightAnchor.constraint(equalToConstant: 36).isActive = true
-            AppLoadingMotion.pulse(icon)
-
-            let primaryLine = skeletonLine(width: 220, height: 12, radius: 6)
-            let secondaryLine = skeletonLine(width: 140, height: 10, radius: 5)
-            let lines = UIStackView(arrangedSubviews: [primaryLine, secondaryLine])
-            lines.axis = .vertical
-            lines.alignment = .leading
-            lines.spacing = 8
-
-            let row = UIStackView(arrangedSubviews: [icon, lines])
-            row.axis = .horizontal
-            row.alignment = .center
-            row.spacing = 12
-            row.isLayoutMarginsRelativeArrangement = true
-            row.directionalLayoutMargins = NSDirectionalEdgeInsets(top: 12, leading: 0, bottom: 12, trailing: 0)
-            rows.addArrangedSubview(row)
+            rows.addArrangedSubview(AppSkeleton.listRow())
         }
+        AppSkeleton.markLoading(card, label: "알림을 불러오는 중", identifier: "notifications-skeleton")
         contentStack.addArrangedSubview(card)
+        return card
     }
 
 }
@@ -222,16 +216,6 @@ extension NotificationsViewController {
         contentStack.addArrangedSubview(container)
         container.heightAnchor.constraint(equalTo: view.safeAreaLayoutGuide.heightAnchor, constant: -71)
             .isActive = true
-    }
-
-    private func skeletonLine(width: CGFloat, height: CGFloat, radius: CGFloat) -> UIView {
-        let line = UIView()
-        line.backgroundColor = UIColor(red: 0.93, green: 0.95, blue: 0.97, alpha: 1)
-        line.layer.cornerRadius = radius
-        line.widthAnchor.constraint(equalToConstant: width).isActive = true
-        line.heightAnchor.constraint(equalToConstant: height).isActive = true
-        AppLoadingMotion.pulse(line)
-        return line
     }
 
 }
@@ -338,18 +322,22 @@ extension NotificationsViewController {
     private func addNotificationSelection(to row: UIControl, item: NotificationItem, index: Int) {
         row.addAction(UIAction { [weak self] _ in
             guard let self else { return }
+            self.markServerRead(item)
             self.items[index].isRead = true
-            if let question = item.question {
+            if let chatID = item.chatID {
+                self.push(ChatConversationViewController(conversationID: chatID))
+            } else if let question = item.question {
                 self.push(ChatConversationViewController(question: question))
             } else if item.category == "프로필" {
                 self.push(EditProfileViewController())
             } else {
-                self.push(AnnouncementDetailViewController())
+                self.push(AnnouncementDetailViewController(announcementID: item.announcementID))
             }
         }, for: .touchUpInside)
     }
 
     @objc func markAllRead() {
+        markAllServerRead()
         items = items.map { item in
             var updated = item
             updated.isRead = true

@@ -10,6 +10,7 @@ final class MyActivityViewController: AppPageViewController {
     let tabsStack = UIStackView()
     let itemsStack = UIStackView()
     var selectedTab = 0
+    var isAwaitingFirstLoad = MyActivityViewController.needsInitialSkeleton
     var previousNavigationBarHidden = false
 
     init() {
@@ -59,8 +60,7 @@ final class MyActivityViewController: AppPageViewController {
         super.viewWillAppear(animated)
         navigationController?.setNavigationBarHidden(true, animated: animated)
         if isViewLoaded { renderItems() }
-        guard CommunityPostStore.shared.isServerBacked else { return }
-        Task { [weak self] in try? await CommunityPostStore.shared.refresh(); self?.renderItems() }
+        refreshFromServer()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -134,8 +134,8 @@ final class MyActivityViewController: AppPageViewController {
         let postButton = tabsStack.arrangedSubviews.first as? UIButton
         let commentButton = tabsStack.arrangedSubviews.dropFirst().first as? UIButton
         let values = [
-            (postButton, "작성글 \(CommunityPostStore.shared.myPosts.count)", selectedTab == 0),
-            (commentButton, "댓글 \(CommunityPostStore.shared.myComments.count)", selectedTab == 1)
+            (postButton, tabTitle("작성글", count: CommunityPostStore.shared.myPosts.count), selectedTab == 0),
+            (commentButton, tabTitle("댓글", count: CommunityPostStore.shared.myComments.count), selectedTab == 1)
         ]
 
         values.forEach { value in
@@ -154,12 +154,13 @@ final class MyActivityViewController: AppPageViewController {
         }
     }
 
-    private func renderItems() {
+    func renderItems() {
         updateTabs()
         itemsStack.arrangedSubviews.forEach { view in
             itemsStack.removeArrangedSubview(view)
             view.removeFromSuperview()
         }
+        guard !isAwaitingFirstLoad else { return addLoadingSkeletons() }
 
         if selectedTab == 0 {
             let posts = CommunityPostStore.shared.myPosts
@@ -180,7 +181,6 @@ final class MyActivityViewController: AppPageViewController {
             addCommentCard(comment)
         }
     }
-
 }
 
 @MainActor

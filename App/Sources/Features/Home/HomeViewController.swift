@@ -11,6 +11,7 @@ final class HomeViewController: AppPageViewController {
     let popularSection = UIStackView()
     weak var tipsSection: UIView?
     var popularTask: Task<Void, Never>?
+    weak var notificationButton: UIButton?
 
     let brandBlue = UIColor(red: 47 / 255, green: 134 / 255, blue: 245 / 255, alpha: 1)
     let softBlue = UIColor(red: 230 / 255, green: 241 / 255, blue: 254 / 255, alpha: 1)
@@ -62,6 +63,16 @@ final class HomeViewController: AppPageViewController {
         let arguments = ProcessInfo.processInfo.arguments
         guard !arguments.contains("--home-loading"), !arguments.contains("--home-popular-error") else { return }
         loadPopularPosts()
+        refreshNotificationBadge()
+    }
+
+    /// 로그인 상태에서는 서버의 안 읽은 알림 수로 빨간 점을 맞춘다(실패하면 그대로 둔다).
+    func refreshNotificationBadge() {
+        guard AccessTokenStore.shared.hasToken, let button = notificationButton else { return }
+        Task { [weak button] in
+            guard let count = try? await NotificationAPI.unreadCount(), let button else { return }
+            HomePreviewStateViews.setNotificationBadge(button, visible: count > 0)
+        }
     }
 
     override func viewDidLayoutSubviews() {
@@ -99,6 +110,7 @@ final class HomeViewController: AppPageViewController {
         }
         notificationButton.accessibilityLabel = "알림"
         notificationButton.accessibilityIdentifier = "home-notifications"
+        self.notificationButton = notificationButton
         let header = UIStackView(arrangedSubviews: [greeting, notificationButton])
         header.axis = .horizontal
         header.alignment = .top

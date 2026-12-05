@@ -25,7 +25,7 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
     weak var recommendationTitleLabel: UILabel?
     let composerBar = UIView()
     let messageField = UITextField()
-    let keyboardHint = AppStyle.label("추천 질문을 누르면 입력창에 채워져요", size: 12,
+    let keyboardHint = AppStyle.label("추천 질문은 키보드를 닫으면 보여요", size: 12,
         color: UIColor(red: 152 / 255, green: 163 / 255, blue: 184 / 255, alpha: 1))
     var hiddenStatesBeforeKeyboard: [ObjectIdentifier: Bool] = [:]
     var selectedDepartment: String?
@@ -51,6 +51,9 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
         view.backgroundColor = UIColor(red: 246 / 255, green: 249 / 255, blue: 252 / 255, alpha: 1)
         navigationController?.setNavigationBarHidden(true, animated: false)
         contentStack.spacing = 16
+        keyboardHint.numberOfLines = 0
+        keyboardHint.font = UIFontMetrics(forTextStyle: .caption1).scaledFont(for: .systemFont(ofSize: 12))
+        keyboardHint.adjustsFontForContentSizeCategory = true
         if let topConstraint = scrollView.constraints.first(where: {
             $0.firstItem === contentStack && $0.firstAttribute == .top
         }) {
@@ -74,6 +77,8 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
         if AccessTokenStore.shared.hasToken {
             Task { [weak self] in
                 await CatalogAPI.refreshCatalogs()
+                let saved = await CatalogAPI.loadPreferences()
+                self?.applyServerPreferences(saved)
                 self?.loadRecommendations()
             }
         }

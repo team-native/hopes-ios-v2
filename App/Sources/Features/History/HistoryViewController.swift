@@ -13,7 +13,8 @@ final class HistoryViewController: AppPageViewController, UITextFieldDelegate {
     private let showsSearchPreview = ProcessInfo.processInfo.arguments.contains("--history-search-preview")
     var conversations: [Conversation] = {
         let arguments = ProcessInfo.processInfo.arguments
-        guard !arguments.contains("--empty-history"), !AccessTokenStore.shared.hasToken else { return [] }
+        guard !arguments.contains("--empty-history"), !arguments.contains("--history-loading"),
+              !AccessTokenStore.shared.hasToken else { return [] }
         var conversations = [
             Conversation(title: "기숙사 하루 일과가 어떻게 돼?", time: "어제", department: "소프트웨어개발과", olderThanWeek: false),
             Conversation(title: "전공 선택은 어떻게 하는 게 좋아?", time: "2일 전", department: "소프트웨어개발과", olderThanWeek: false),
@@ -33,6 +34,9 @@ final class HistoryViewController: AppPageViewController, UITextFieldDelegate {
         return conversations
     }()
 
+    /// 로그인 상태에서 첫 목록 응답을 받기 전에는 빈 상태 대신 스켈레톤을 보여 준다.
+    static let isLoadingPreview = ProcessInfo.processInfo.arguments.contains("--history-loading")
+    var hasLoadedConversations = !AccessTokenStore.shared.hasToken && !isLoadingPreview
     let searchField = UITextField()
     let resultsStack = UIStackView()
     let clearSearchButton = UIButton(type: .system)
@@ -77,6 +81,11 @@ final class HistoryViewController: AppPageViewController, UITextFieldDelegate {
     func buildContent() {
         contentStack.arrangedSubviews.forEach { contentStack.removeArrangedSubview($0); $0.removeFromSuperview() }
         conversationRows.removeAll()
+        if conversations.isEmpty && !hasLoadedConversations {
+            addHistoryHeading()
+            addConversationsSkeleton()
+            return
+        }
         if conversations.isEmpty {
             addHistoryHeading()
             addEmptyHistoryState()

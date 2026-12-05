@@ -15,6 +15,7 @@ final class AIAnswerStyleViewController: AppPageViewController {
     var saveButtonConstraints: [NSLayoutConstraint] = []
     var pinnedHeaderConstraints: [NSLayoutConstraint] = []
     var keyboardLayoutIsActive = false
+    weak var promptSkeleton: UIView?
     private let showsSavedPreview = ProcessInfo.processInfo.arguments.contains("--prompt-save-success")
 
     override func viewDidLoad() {
@@ -57,16 +58,6 @@ final class AIAnswerStyleViewController: AppPageViewController {
         NotificationCenter.default.addObserver(self, selector: #selector(keyboardWillChangeFrame(_:)),
             name: UIResponder.keyboardWillChangeFrameNotification, object: nil)
         loadServerPrompt()
-    }
-
-    private func loadServerPrompt() {
-        guard AccessTokenStore.shared.hasToken, !promptView.isFirstResponder else { return }
-        Task { [weak self] in
-            guard let setting = try? await AccountAPI.settingMain(), let self,
-                  !self.promptView.isFirstResponder, !setting.customPrompt.isEmpty else { return }
-            self.defaults.set(setting.customPrompt, forKey: "answerStyle.systemPrompt")
-            self.promptView.text = setting.customPrompt
-        }
     }
 
     private func addHeader() {
