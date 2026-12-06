@@ -51,6 +51,12 @@
         }
         return controller
       },
+      "historyerror": {
+        let controller = HistoryViewController()
+        controller.conversations = []
+        controller.applyLoadedConversations(nil)
+        return controller
+      },
       "historyswipe": {
         let controller = HistoryViewController()
         DispatchQueue.main.asyncAfter(deadline: .now() + 1) {

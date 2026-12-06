@@ -7,18 +7,27 @@ extension HistoryViewController {
         Task { [weak self] in
             let chats = try? await ChatAPI.allChats()
             guard let self else { return }
-            let wasShowingSkeleton = !self.hasLoadedConversations
-            self.hasLoadedConversations = true
-            if let chats {
-                self.conversations = chats.map(Self.conversation(from:))
-            } else if !wasShowingSkeleton {
-                return
-            }
-            if wasShowingSkeleton {
-                AppSkeleton.reveal(in: self.contentStack) { self.buildContent() }
-            } else {
-                self.buildContent()
-            }
+            self.applyLoadedConversations(chats)
+        }
+    }
+
+    /// 받은 목록을 반영한다. 실패(`nil`)면 이미 보이는 목록은 그대로 두고, 보여 줄 목록이 없을 때만 실패 화면을 띄운다.
+    func applyLoadedConversations(_ chats: [ChatSummaryDTO]?) {
+        let wasShowingSkeleton = !hasLoadedConversations
+        hasLoadedConversations = true
+        if let chats {
+            conversationsLoadFailed = false
+            conversations = chats.map(Self.conversation(from:))
+        } else if conversations.isEmpty {
+            conversationsLoadFailed = true
+        } else {
+            return
+        }
+        guard isViewLoaded else { return }
+        if wasShowingSkeleton {
+            AppSkeleton.reveal(in: contentStack) { self.buildContent() }
+        } else {
+            buildContent()
         }
     }
 

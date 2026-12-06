@@ -74,6 +74,23 @@ extension HistoryViewController {
             .isActive = true
     }
 
+    func addHistoryLoadError() {
+        let container = AppLoadErrorView.make(title: "대화 기록을 불러오지 못했어요",
+            retryIdentifier: "history-load-error-retry") { [weak self] in
+            guard let self else { return }
+            self.conversationsLoadFailed = false
+            self.hasLoadedConversations = false
+            self.buildContent()
+            self.loadConversations()
+        }
+        if let heading = contentStack.arrangedSubviews.last {
+            contentStack.setCustomSpacing(14, after: heading)
+        }
+        contentStack.addArrangedSubview(container)
+        container.heightAnchor.constraint(equalTo: scrollView.frameLayoutGuide.heightAnchor, multiplier: 0.72)
+            .isActive = true
+    }
+
     private func makeEmptyHistoryIllustration() -> UIView {
         let illustration = UIView()
         illustration.backgroundColor = .white

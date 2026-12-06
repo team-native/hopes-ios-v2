@@ -37,6 +37,8 @@ final class HistoryViewController: AppPageViewController, UITextFieldDelegate {
     /// 로그인 상태에서 첫 목록 응답을 받기 전에는 빈 상태 대신 스켈레톤을 보여 준다.
     static let isLoadingPreview = ProcessInfo.processInfo.arguments.contains("--history-loading")
     var hasLoadedConversations = !AccessTokenStore.shared.hasToken && !isLoadingPreview
+    /// 첫 목록 불러오기가 실패하면 빈 기록 대신 불러오기 실패 화면을 보여 준다.
+    var conversationsLoadFailed = ProcessInfo.processInfo.arguments.contains("--history-load-error")
     let searchField = UITextField()
     let resultsStack = UIStackView()
     let clearSearchButton = UIButton(type: .system)
@@ -81,6 +83,11 @@ final class HistoryViewController: AppPageViewController, UITextFieldDelegate {
     func buildContent() {
         contentStack.arrangedSubviews.forEach { contentStack.removeArrangedSubview($0); $0.removeFromSuperview() }
         conversationRows.removeAll()
+        if conversations.isEmpty && conversationsLoadFailed {
+            addHistoryHeading()
+            addHistoryLoadError()
+            return
+        }
         if conversations.isEmpty && !hasLoadedConversations {
             addHistoryHeading()
             addConversationsSkeleton()
