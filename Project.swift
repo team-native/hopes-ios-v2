@@ -30,7 +30,9 @@ let project = Project(
                     ],
                     "NSCameraUsageDescription": "질문에 첨부할 사진을 촬영하기 위해 카메라 접근이 필요합니다.",
                     "NSPhotoLibraryUsageDescription": "질문에 첨부할 사진을 선택하기 위해 사진 보관함 접근이 필요합니다.",
-                    "NSLocationWhenInUseUsageDescription": "학교 안 현재 위치를 알려주는 데 사용돼요."
+                    "NSLocationWhenInUseUsageDescription": "학교 안 현재 위치를 알려주는 데 사용돼요.",
+                    "NSMicrophoneUsageDescription": "말로 질문을 입력하기 위해 마이크 접근이 필요합니다.",
+                    "NSSpeechRecognitionUsageDescription": "말한 내용을 질문 글자로 바꾸기 위해 음성 인식이 필요합니다."
                 ]
             ),
             sources: ["App/Sources/**"],

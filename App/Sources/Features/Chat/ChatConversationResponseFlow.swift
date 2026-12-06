@@ -91,6 +91,7 @@ extension ChatConversationViewController {
     }
 
     func sendMessage() {
+        voiceInput.stop()
         guard inputField.isEnabled, answerTask == nil, pendingAnswerCard == nil else { return }
         guard let text = inputField.text?.trimmingCharacters(in: .whitespacesAndNewlines),
               !text.isEmpty else { return }

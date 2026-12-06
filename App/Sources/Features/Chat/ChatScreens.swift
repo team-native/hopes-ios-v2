@@ -10,6 +10,7 @@ final class ChatConversationViewController: UIViewController, UITextFieldDelegat
     let scrollView = UIScrollView()
     let messagesStack = UIStackView()
     let inputField = UITextField()
+    lazy var voiceInput = ChatVoiceInput(field: inputField, host: self)
     let stopAnswerButton = UIButton(type: .system)
     let networkMonitor = NWPathMonitor()
     let locationManager = CLLocationManager()
@@ -97,6 +98,7 @@ final class ChatConversationViewController: UIViewController, UITextFieldDelegat
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        voiceInput.stop()
         view.endEditing(true)
         dismissSuccessToast()
         navigationController?.setNavigationBarHidden(false, animated: animated)
@@ -231,7 +233,8 @@ final class ChatConversationViewController: UIViewController, UITextFieldDelegat
         mic.imageView?.contentMode = .scaleAspectFit
         mic.widthAnchor.constraint(equalToConstant: 40).isActive = true
         mic.heightAnchor.constraint(equalToConstant: 40).isActive = true
-        mic.addAction(UIAction { [weak self] _ in self?.presentMessage("음성 입력은 추후 지원할 예정이에요") }, for: .touchUpInside)
+        mic.addAction(UIAction { [weak self] _ in self?.voiceInput.toggle() }, for: .touchUpInside)
+        voiceInput.attach(mic)
         return mic
     }
 
