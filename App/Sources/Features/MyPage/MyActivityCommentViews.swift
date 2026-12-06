@@ -36,15 +36,40 @@ extension MyActivityViewController {
             content.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -14)
         ])
 
-        card.addAction(UIAction { [weak self] _ in
-            guard let post = CommunityPostStore.shared.posts.first(where: { $0.title == comment.postTitle }) else {
-                self?.showMessage("원 게시글을 찾을 수 없어요")
-                return
-            }
-            self?.push(CommunityPostDetailViewController(post: post))
-        }, for: .touchUpInside)
+        card.addAction(UIAction { [weak self] _ in self?.openOriginalPost(of: comment) }, for: .touchUpInside)
         card.accessibilityLabel = "\(comment.board), \(comment.postTitle), \(comment.text), \(comment.time)"
         itemsStack.addArrangedSubview(card)
+    }
+
+    /// 원글은 게시글 ID로 찾는다(같은 제목의 글과 헷갈리지 않게). ID가 없는 비로그인 샘플만 제목으로 찾는다.
+    static func originalPost(of comment: CommunityComment, in posts: [CommunityPost]) -> CommunityPost? {
+        if let postID = comment.postID { return posts.first { $0.id == postID } }
+        return posts.first { $0.title == comment.postTitle }
+    }
+
+    /// 불러온 목록에 원글이 없으면 서버에서 받아 연다. 서버에도 없으면(삭제 등) 안내한다.
+    func openOriginalPost(of comment: CommunityComment) {
+        let store = CommunityPostStore.shared
+        if let post = Self.originalPost(of: comment, in: store.posts + store.myPosts) {
+            push(CommunityPostDetailViewController(post: post, isMine: post.isMine))
+            return
+        }
+        guard let postID = comment.postID, store.isServerBacked else {
+            showMessage("원 게시글을 찾을 수 없어요")
+            return
+        }
+        Task { [weak self] in
+            do {
+                let dto = try await CommunityAPI.post(id: postID)
+                let names = Dictionary(store.boards.map { ($0.id, CommunityPostStore.boardName($0)) }) { first, _ in
+                    first
+                }
+                let post = CommunityPostStore.post(from: dto, boardNames: names)
+                self?.push(CommunityPostDetailViewController(post: post, isMine: post.isMine))
+            } catch {
+                self?.showMessage("원 게시글을 찾을 수 없어요. 삭제되었을 수 있어요.")
+            }
+        }
     }
 
     private func makeCommentPostTitle(_ text: String) -> UILabel {
