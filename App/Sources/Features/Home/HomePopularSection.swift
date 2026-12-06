@@ -116,8 +116,18 @@ extension HomeViewController {
         let item = popularItems[index]
         if let id = item.post?.id {
             let liked = item.liked
-            CommunityPostStore.shared.syncWithServer { try await CommunityAPI.setLike(postID: id, liked: liked) }
+            CommunityPostStore.shared.syncWithServer(onFailure: { [weak self] in
+                self?.revertPopularLike(postID: id, attempted: liked)
+            }, { try await CommunityAPI.setLike(postID: id, liked: liked) })
         }
+    }
+
+    func revertPopularLike(postID: Int64, attempted: Bool) {
+        guard let index = popularItems.firstIndex(where: { $0.post?.id == postID }),
+              popularItems[index].liked == attempted else { return }
+        popularItems[index].toggleLike()
+        renderPopular(.loaded)
+        showMessage("좋아요를 저장하지 못했어요. 다시 시도해 주세요.")
     }
 
     private func makePopularRow(_ index: Int) -> UIView {

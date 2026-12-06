@@ -44,14 +44,38 @@ extension CommunityPostDetailViewController {
         commentStack.addArrangedSubview(stack)
     }
 
+    /// 서버 연결 상태의 댓글은 익명으로 보이므로, 방금 단 내 댓글도 같은 이름으로 보여 준다.
+    var myCommentAuthor: String {
+        CommunityPostStore.shared.isServerBacked ? "익명 (나)" : "10기 (나)"
+    }
+
     func retryFailedComment(text: String, card: UIStackView) {
         commentStack.removeArrangedSubview(card)
         card.removeFromSuperview()
-        addComment(author: "10기 (나)", time: "방금", text: text)
-        CommunityPostStore.shared.addComment(postTitle: post.title, text: text)
+        postMyComment(text)
+    }
+
+    /// 내 댓글을 바로 보여 주고 서버에 저장한다. 저장이 실패하면 Figma의 전송 실패 상태로 바꿔 다시 시도할 수 있게 한다.
+    func postMyComment(_ text: String) {
+        addComment(author: myCommentAuthor, time: "방금", text: text)
+        let card = commentStack.arrangedSubviews.last
         post = post.withCommentCount(post.comments + 1)
         visibleCommentCount += 1
         updateCommentCount()
+        CommunityPostStore.shared.addComment(postTitle: post.title, text: text) { [weak self, weak card] in
+            self?.markCommentSendFailed(text: text, card: card)
+        }
+    }
+
+    func markCommentSendFailed(text: String, card: UIView?) {
+        if let card {
+            commentStack.removeArrangedSubview(card)
+            card.removeFromSuperview()
+        }
+        post = post.withCommentCount(max(0, post.comments - 1))
+        visibleCommentCount = max(0, visibleCommentCount - 1)
+        updateCommentCount()
+        _ = addFailedComment(text: text)
     }
 
     func configureCommentEditState() {
@@ -165,8 +189,18 @@ extension CommunityPostDetailViewController {
         applyLikeAppearance()
         if let id = post.id {
             let liked = liked
-            CommunityPostStore.shared.syncWithServer { try await CommunityAPI.setLike(postID: id, liked: liked) }
+            CommunityPostStore.shared.syncWithServer(onFailure: { [weak self] in
+                self?.revertLike(attempted: liked)
+            }, { try await CommunityAPI.setLike(postID: id, liked: liked) })
         }
+    }
+
+    func revertLike(attempted: Bool) {
+        guard liked == attempted else { return }
+        liked.toggle()
+        likes = max(0, likes + (liked ? 1 : -1))
+        applyLikeAppearance()
+        showMessage("좋아요를 저장하지 못했어요. 다시 시도해 주세요.")
     }
 
     func submitComment() {
@@ -187,11 +221,7 @@ extension CommunityPostDetailViewController {
             view.endEditing(true)
             return
         }
-        addComment(author: "10기 (나)", time: "방금", text: text)
-        CommunityPostStore.shared.addComment(postTitle: post.title, text: text)
-        post = post.withCommentCount(post.comments + 1)
-        visibleCommentCount += 1
-        updateCommentCount()
+        postMyComment(text)
         commentField.text = nil
         view.endEditing(true)
     }

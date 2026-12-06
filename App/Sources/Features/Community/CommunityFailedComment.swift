@@ -4,7 +4,7 @@ import UIKit
 extension CommunityPostDetailViewController {
     func addFailedComment(text: String) -> UIStackView {
         let tertiary = UIColor(red: 152 / 255, green: 163 / 255, blue: 184 / 255, alpha: 1)
-        let author = AppStyle.label("10기 (나)", size: 14, weight: .medium, color: AppStyle.blue)
+        let author = AppStyle.label(myCommentAuthor, size: 14, weight: .medium, color: AppStyle.blue)
         author.heightAnchor.constraint(equalToConstant: 20).isActive = true
         let status = AppStyle.label("· 전송 실패", size: 12, color: tertiary)
         let retry = UIButton(type: .custom)

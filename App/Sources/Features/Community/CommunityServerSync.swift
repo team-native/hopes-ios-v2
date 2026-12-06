@@ -1,4 +1,4 @@
-import Foundation
+import UIKit
 
 extension Notification.Name {
     static let communityStoreDidChange = Notification.Name("kr.hs.gsm.hopes.communityStoreDidChange")
@@ -46,12 +46,38 @@ extension CommunityPostStore {
         myComments.first { $0.postTitle == postTitle && $0.text == text }?.id
     }
 
-    func syncWithServer(_ operation: @escaping @MainActor () async throws -> Void) {
-        guard isServerBacked else { return }
-        Task { @MainActor in
-            try? await operation()
+    /// 화면에 먼저 반영한 변경을 서버에 저장한다. 실패하면 `onFailure`(없으면 `failureMessage` 안내)를 실행하고,
+    /// 어느 경우든 서버 목록을 다시 받아 화면을 실제 상태로 맞춘다.
+    @discardableResult
+    func syncWithServer(
+        failureMessage: String? = nil,
+        onFailure: (@MainActor () -> Void)? = nil,
+        _ operation: @escaping @MainActor () async throws -> Void
+    ) -> Task<Void, Never>? {
+        guard isServerBacked else { return nil }
+        return Task { @MainActor in
+            do {
+                try await operation()
+            } catch {
+                if let onFailure {
+                    onFailure()
+                } else if let failureMessage {
+                    Self.presentSyncFailure(failureMessage)
+                }
+            }
             try? await self.refresh()
         }
+    }
+
+    /// 목록 저장소에서 난 저장 실패를 지금 보이는 화면에 알린다. 테스트에서 바꿔 끼울 수 있다.
+    static var presentSyncFailure: @MainActor (String) -> Void = { message in
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        var top = scenes.flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController
+        while let presented = top?.presentedViewController { top = presented }
+        guard let top, !(top is UIAlertController) else { return }
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "확인", style: .default))
+        top.present(alert, animated: true)
     }
 
     static func boardName(_ board: BoardDTO) -> String {
