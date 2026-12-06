@@ -64,6 +64,7 @@ final class CommunityViewController: AppPageViewController {
         contentStack.spacing = 16
         NotificationCenter.default.addObserver(self, selector: #selector(appWillEnterForeground),
             name: UIApplication.willEnterForegroundNotification, object: nil)
+        installPullToRefresh { [weak self] in await self?.reloadPosts() }
         if let topConstraint = scrollView.constraints.first(where: {
             $0.firstItem === contentStack && $0.firstAttribute == .top
         }) {
@@ -109,14 +110,18 @@ final class CommunityViewController: AppPageViewController {
         guard CommunityPostStore.shared.isServerBacked, refreshTask == nil else { return }
         refreshTask = Task { [weak self] in
             defer { self?.refreshTask = nil }
-            do {
-                try await CommunityPostStore.shared.refresh()
-                self?.showingLoadError = false
-            } catch {
-                self?.showingLoadError = true
-            }
-            self?.renderPosts()
+            await self?.reloadPosts()
         }
+    }
+
+    func reloadPosts() async {
+        do {
+            try await CommunityPostStore.shared.refresh()
+            showingLoadError = false
+        } catch {
+            showingLoadError = true
+        }
+        renderPosts()
     }
 
     override func viewDidLayoutSubviews() {

@@ -23,6 +23,14 @@ extension NotificationsViewController {
         }
     }
 
+    /// 당겨서 새로고침: 목록을 다시 받아 바꾼다. 실패하면 지금 목록을 그대로 둔다.
+    func reloadServerNotifications() async {
+        guard let notifications = try? await NotificationAPI.allNotifications() else { return }
+        items = notifications.map(Self.item(from:))
+        clearNotificationsBody()
+        buildNotificationsBody()
+    }
+
     static func item(from notification: NotificationDTO) -> NotificationItem {
         NotificationItem(
             title: notification.title,

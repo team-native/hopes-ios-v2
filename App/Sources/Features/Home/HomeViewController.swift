@@ -47,6 +47,10 @@ final class HomeViewController: AppPageViewController {
             installPopularSection()
             let showsPopularError = ProcessInfo.processInfo.arguments.contains("--home-popular-error")
             renderPopular(showsPopularError ? .failed : .loaded)
+            installPullToRefresh { [weak self] in
+                await self?.reloadPopularPosts()
+                self?.refreshNotificationBadge()
+            }
         }
         view.accessibilityIdentifier = "home-screen"
         NotificationCenter.default.addObserver(self, selector: #selector(appWillEnterForeground),
