@@ -1,3 +1,4 @@
+import SafariServices
 import UIKit
 
 @MainActor
@@ -91,9 +92,21 @@ final class SettingsViewController: AppPageViewController {
             title: "개인정보 처리방침",
             iconName: "SettingsInfo"
         ) { [weak self] in
-            self?.push(PrivacyPolicyViewController())
+            self?.openPrivacyPolicy()
         })
         contentStack.addArrangedSubview(makeCard(rows))
+    }
+
+    /// 서버가 제공하는 정식 개인정보 처리방침 문서(HTML).
+    static var privacyPolicyURL: URL {
+        APIClient.productionBaseURL.appendingPathComponent("api/privacy/policy")
+    }
+
+    private func openPrivacyPolicy() {
+        let safari = SFSafariViewController(url: Self.privacyPolicyURL)
+        safari.preferredControlTintColor = AppStyle.blue
+        safari.accessibilityLabel = "개인정보 처리방침"
+        present(safari, animated: true)
     }
 
     private func addLogoutCard() {

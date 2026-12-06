@@ -221,7 +221,6 @@
             }
             return controller
           },
-          "privacy": { PrivacyPolicyViewController() },
           "chat": { ChatConversationViewController(question: "기숙사 하루 일과가 어떻게 돼?") }
         ]
         tabs.selectedIndex = 0
