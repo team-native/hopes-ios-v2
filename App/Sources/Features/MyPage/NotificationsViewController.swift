@@ -45,6 +45,7 @@ final class NotificationsViewController: AppPageViewController {
             return
         }
         if isServerBacked {
+            installPullToRefresh { [weak self] in await self?.reloadServerNotifications() }
             loadServerNotifications()
             return
         }

@@ -11,6 +11,14 @@ extension HistoryViewController {
         }
     }
 
+    func installHistoryRefresh() {
+        guard !Self.isLoadingPreview else { return }
+        installPullToRefresh { [weak self] in
+            let chats = try? await ChatAPI.allChats()
+            self?.applyLoadedConversations(chats)
+        }
+    }
+
     /// 받은 목록을 반영한다. 실패(`nil`)면 이미 보이는 목록은 그대로 두고, 보여 줄 목록이 없을 때만 실패 화면을 띄운다.
     func applyLoadedConversations(_ chats: [ChatSummaryDTO]?) {
         let wasShowingSkeleton = !hasLoadedConversations

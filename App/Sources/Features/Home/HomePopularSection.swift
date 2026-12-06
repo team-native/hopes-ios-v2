@@ -44,19 +44,22 @@ extension HomeViewController {
     }
 
     func loadPopularPosts() {
-        let store = CommunityPostStore.shared
-        guard store.isServerBacked, popularTask == nil else { return }
+        guard CommunityPostStore.shared.isServerBacked, popularTask == nil else { return }
         if popularItems.allSatisfy({ $0.post == nil }) { renderPopular(.loading) }
         popularTask = Task { [weak self] in
-            do {
-                try await store.refresh()
-                guard let self else { return }
-                self.popularItems = HomePopularItem.top(from: store.posts)
-                self.renderPopular(.loaded)
-            } catch {
-                self?.renderPopular(.failed)
-            }
+            await self?.reloadPopularPosts()
             self?.popularTask = nil
+        }
+    }
+
+    func reloadPopularPosts() async {
+        let store = CommunityPostStore.shared
+        do {
+            try await store.refresh()
+            popularItems = HomePopularItem.top(from: store.posts)
+            renderPopular(.loaded)
+        } catch {
+            renderPopular(.failed)
         }
     }
 

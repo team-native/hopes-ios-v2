@@ -24,16 +24,22 @@ extension MyActivityViewController {
     func refreshFromServer() {
         guard CommunityPostStore.shared.isServerBacked,
               !ProcessInfo.processInfo.arguments.contains("--my-activity-loading") else { return }
-        Task { [weak self] in
-            try? await CommunityPostStore.shared.refresh()
-            guard let self else { return }
-            let wasAwaiting = self.isAwaitingFirstLoad
-            self.isAwaitingFirstLoad = false
-            if wasAwaiting {
-                AppSkeleton.reveal(in: self.itemsStack) { self.renderItems() }
-            } else {
-                self.renderItems()
-            }
+        Task { [weak self] in await self?.reloadFromServer() }
+    }
+
+    func installActivityRefresh() {
+        guard !ProcessInfo.processInfo.arguments.contains("--my-activity-loading") else { return }
+        installPullToRefresh { [weak self] in await self?.reloadFromServer() }
+    }
+
+    func reloadFromServer() async {
+        try? await CommunityPostStore.shared.refresh()
+        let wasAwaiting = isAwaitingFirstLoad
+        isAwaitingFirstLoad = false
+        if wasAwaiting {
+            AppSkeleton.reveal(in: itemsStack) { self.renderItems() }
+        } else {
+            renderItems()
         }
     }
 }

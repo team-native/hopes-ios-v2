@@ -30,11 +30,11 @@ final class MyActivityViewController: AppPageViewController {
 
         addHeader()
         addTabs()
-
         itemsStack.axis = .vertical
         itemsStack.spacing = 12
         contentStack.addArrangedSubview(itemsStack)
         renderItems()
+        installActivityRefresh()
     }
 
     override func configureScroll() {
