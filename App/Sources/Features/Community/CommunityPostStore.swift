@@ -85,14 +85,21 @@ final class CommunityPostStore {
     }
 
     func markReported(_ post: CommunityPost, reasonCode: String = "OTHER") {
-        reportedPostKeys.insert(reportKey(for: post))
+        let key = reportKey(for: post)
+        reportedPostKeys.insert(key)
         guard let id = post.id ?? postID(forTitle: post.title) else { return }
-        syncWithServer { try await CommunityAPI.report(postID: id, reasonCode: reasonCode) }
+        syncWithServer(onFailure: { [weak self] in
+            self?.reportedPostKeys.remove(key)
+            Self.presentSyncFailure("신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요.")
+        }, { try await CommunityAPI.report(postID: id, reasonCode: reasonCode) })
     }
 
     func markCommentReported(id: Int64, reasonCode: String) {
         reportedCommentIDs.insert(id)
-        syncWithServer { try await CommunityAPI.reportComment(id: id, reasonCode: reasonCode) }
+        syncWithServer(onFailure: { [weak self] in
+            self?.reportedCommentIDs.remove(id)
+            Self.presentSyncFailure("신고를 접수하지 못했어요. 잠시 후 다시 시도해 주세요.")
+        }, { try await CommunityAPI.reportComment(id: id, reasonCode: reasonCode) })
     }
 
     private func reportKey(for post: CommunityPost) -> String {
@@ -114,9 +121,11 @@ final class CommunityPostStore {
         myPosts.insert(newPost, at: 0)
     }
 
-    func addComment(postTitle: String, text: String) {
+    func addComment(postTitle: String, text: String, onFailure: (@MainActor () -> Void)? = nil) {
         if let id = postID(forTitle: postTitle) {
-            syncWithServer { try await CommunityAPI.addComment(postID: id, content: text) }
+            syncWithServer(failureMessage: "댓글을 등록하지 못했어요. 다시 시도해 주세요.", onFailure: onFailure) {
+                try await CommunityAPI.addComment(postID: id, content: text)
+            }
         }
         let board = posts.first(where: { $0.title == postTitle })?.grade ?? "전체"
         myComments.insert(CommunityComment(board: board, postTitle: postTitle, text: text, time: "방금"), at: 0)
@@ -139,7 +148,9 @@ final class CommunityPostStore {
         updated.isMine = original.isMine
         updated.likedByMe = original.likedByMe
         if let id = original.id {
-            syncWithServer { try await CommunityAPI.updatePost(id: id, title: title, content: body) }
+            syncWithServer(failureMessage: "게시글을 수정하지 못했어요. 잠시 후 다시 시도해 주세요.") {
+                try await CommunityAPI.updatePost(id: id, title: title, content: body)
+            }
         }
         posts = posts.map { $0.title == original.title && $0.body == original.body ? updated : $0 }
         myPosts = myPosts.map { $0.title == original.title && $0.body == original.body ? updated : $0 }
@@ -148,7 +159,9 @@ final class CommunityPostStore {
 
     func updateComment(postTitle: String, oldText: String, newText: String) {
         if let id = commentID(postTitle: postTitle, text: oldText) {
-            syncWithServer { try await CommunityAPI.updateComment(id: id, content: newText) }
+            syncWithServer(failureMessage: "댓글을 수정하지 못했어요. 잠시 후 다시 시도해 주세요.") {
+                try await CommunityAPI.updateComment(id: id, content: newText)
+            }
         }
         guard let index = myComments.firstIndex(where: { $0.postTitle == postTitle && $0.text == oldText }) else {
             let board = posts.first(where: { $0.title == postTitle })?.grade ?? "전체"
@@ -163,7 +176,9 @@ final class CommunityPostStore {
     @discardableResult
     func deleteComment(postTitle: String, text: String) -> Bool {
         if let id = commentID(postTitle: postTitle, text: text) {
-            syncWithServer { try await CommunityAPI.deleteComment(id: id) }
+            syncWithServer(failureMessage: "댓글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.") {
+                try await CommunityAPI.deleteComment(id: id)
+            }
         }
         guard let index = myComments.firstIndex(where: {
             $0.postTitle == postTitle && $0.text == text
@@ -182,7 +197,9 @@ final class CommunityPostStore {
 
     func delete(_ post: CommunityPost) {
         if let id = post.id {
-            syncWithServer { try await CommunityAPI.deletePost(id: id) }
+            syncWithServer(failureMessage: "게시글을 삭제하지 못했어요. 잠시 후 다시 시도해 주세요.") {
+                try await CommunityAPI.deletePost(id: id)
+            }
         }
         posts.removeAll { $0.title == post.title && $0.body == post.body }
         myPosts.removeAll { $0.title == post.title && $0.body == post.body }
