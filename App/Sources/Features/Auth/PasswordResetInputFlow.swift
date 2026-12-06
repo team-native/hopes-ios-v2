@@ -53,6 +53,11 @@ extension PasswordResetViewController {
         actionButton.backgroundColor = enabled ? Palette.blue : Palette.blue.withAlphaComponent(0.38)
     }
 
+    /// 키보드가 보이면 버튼을 입력창 아래(본문 안)에 둔다. 키보드 위에 띄우면 아래쪽 입력창을 가린다.
+    static func placesActionButtonInline(step: Step, keyboardVisible: Bool) -> Bool {
+        keyboardVisible && step != .complete
+    }
+
     func observeKeyboard() {
         let center = NotificationCenter.default
         keyboardObservers.append(center.addObserver(forName: UIResponder.keyboardWillChangeFrameNotification,
@@ -65,7 +70,7 @@ extension PasswordResetViewController {
                 self.keyboardIsVisible = overlap > 1
                 self.scrollView.contentInset.bottom = overlap + 64
                 self.scrollView.verticalScrollIndicatorInsets.bottom = overlap
-                let inline = self.keyboardIsVisible && (self.step == .email || self.step == .verification)
+                let inline = Self.placesActionButtonInline(step: self.step, keyboardVisible: self.keyboardIsVisible)
                 self.setActionButtonInline(inline)
                 self.actionButton.transform = overlap > 0 && !inline
                     ? CGAffineTransform(translationX: 0, y: -overlap)
