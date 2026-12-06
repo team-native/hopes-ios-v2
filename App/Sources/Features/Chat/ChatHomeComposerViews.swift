@@ -264,8 +264,8 @@ extension ChatHomeViewController {
         let button = UIButton(type: .system)
         button.setImage(UIImage(named: "chat-mic-icon")?.withRenderingMode(.alwaysOriginal), for: .normal)
         button.imageView?.contentMode = .scaleAspectFit
-        button.accessibilityLabel = "음성 입력"
-        button.addTarget(self, action: #selector(showVoiceInputNotice), for: .touchUpInside)
+        button.addTarget(self, action: #selector(toggleVoiceInput), for: .touchUpInside)
+        voiceInput.attach(button)
         button.widthAnchor.constraint(equalToConstant: 40).isActive = true
         button.heightAnchor.constraint(equalToConstant: 40).isActive = true
         return button

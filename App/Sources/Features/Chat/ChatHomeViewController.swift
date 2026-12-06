@@ -25,6 +25,7 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
     weak var recommendationTitleLabel: UILabel?
     let composerBar = UIView()
     let messageField = UITextField()
+    lazy var voiceInput = ChatVoiceInput(field: messageField, host: self)
     let keyboardHint = AppStyle.label("추천 질문은 키보드를 닫으면 보여요", size: 12,
         color: UIColor(red: 152 / 255, green: 163 / 255, blue: 184 / 255, alpha: 1))
     var hiddenStatesBeforeKeyboard: [ObjectIdentifier: Bool] = [:]
@@ -94,6 +95,7 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        voiceInput.stop()
         stopObservingKeyboardCollapse()
         navigationController?.setNavigationBarHidden(false, animated: animated)
     }
@@ -248,6 +250,7 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
     }
 
     @objc func sendMessage() {
+        voiceInput.stop()
         let question = messageField.text?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !question.isEmpty else { return }
         messageField.text = nil
@@ -266,10 +269,8 @@ final class ChatHomeViewController: AppPageViewController, UITextFieldDelegate {
         present(picker, animated: true)
     }
 
-    @objc func showVoiceInputNotice() {
-        let alert = UIAlertController(title: nil, message: "음성 입력은 아직 지원하지 않아요.", preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "확인", style: .default))
-        present(alert, animated: true)
+    @objc func toggleVoiceInput() {
+        voiceInput.toggle()
     }
 
     func textFieldShouldReturn(_ textField: UITextField) -> Bool {
