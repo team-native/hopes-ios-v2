@@ -151,6 +151,8 @@ extension SignupViewController {
             ])
             codeDigits.addArrangedSubview(digitBox)
         }
+        // 새로 만든 칸이 숨은 입력창을 덮으면 칸을 눌러도 키보드가 다시 올라오지 않는다.
+        codeDigits.bringSubviewToFront(codeField)
         codeDigits.translatesAutoresizingMaskIntoConstraints = false
         codeDigits.heightAnchor.constraint(equalToConstant: 56).isActive = true
         let codeLabel = makeLabel("인증번호 6자리", size: 14, weight: .medium, color: Palette.muted)

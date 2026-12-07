@@ -103,6 +103,7 @@ extension PasswordResetViewController {
             ])
             codeDigits.addArrangedSubview(box)
         }
+        codeDigits.bringSubviewToFront(codeField) // 새 칸이 숨은 입력창을 덮지 않게
         let codeGroup = UIStackView(arrangedSubviews: [codeLabel, codeDigits])
         codeGroup.axis = .vertical
         codeGroup.spacing = 8
@@ -396,5 +397,4 @@ extension PasswordResetViewController {
             && value.rangeOfCharacter(from: .decimalDigits) != nil
             && value.rangeOfCharacter(from: CharacterSet.punctuationCharacters.union(.symbols)) != nil
     }
-
 }
